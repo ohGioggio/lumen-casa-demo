@@ -1,0 +1,20 @@
+# Fine riga coerenti tra Windows, macOS e Linux
+* text=auto eol=lf
+
+# Script di Windows restano CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binari
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Lockfile: niente diff rumorosi nelle review
+uv.lock linguist-generated=true -diff
+pnpm-lock.yaml linguist-generated=true -diff

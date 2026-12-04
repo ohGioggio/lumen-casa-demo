@@ -1,0 +1,47 @@
+[project]
+name = "customer-care-demo"
+version = "0.1.0"
+description = "Demo customer care AI: KB adapter, deep agents, canali chat/voce/terminale, dashboard admin"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "sqlalchemy[asyncio]>=2.0",
+    "asyncpg>=0.29",
+    "psycopg[binary,pool]>=3.2",
+    "pgvector>=0.3",
+    "langchain>=1.0",
+    "langchain-openai>=1.0",
+    "langgraph>=1.0",
+    "langgraph-checkpoint-postgres>=3.0",
+    "deepagents>=0.5.3",
+    "cryptography>=43",
+    "pyjwt>=2.9",
+    "sse-starlette>=2.1",
+    "httpx>=0.27",
+    "websockets>=13",
+]
+
+[project.optional-dependencies]
+# Embedding locali e gratuiti (default della KB demo)
+embeddings = ["fastembed>=0.4"]
+# Client terminale
+terminal = ["textual>=0.80", "httpx>=0.27"]
+# Canale voce: Pipecat + WebRTC p2p + VAD Silero + faster-whisper + Kokoro (tutto locale)
+voice = ["pipecat-ai[webrtc,silero,whisper,kokoro]>=1.0"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app", "terminal"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]

@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor A as Admin (dashboard)
+    participant FE as Frontend React
+    participant API as Backend FastAPI
+    participant AN as Agente analytics (LangGraph)
+    participant LLM as Provider LLM (OpenAI-compatible)
+    participant T as Tool in sola lettura
+    participant DB as DB applicativo
+
+    A->>FE: "Com'è andata l'ultima chiamata?"
+    FE->>API: POST /api/admin/analytics/ask (JWT)
+    API->>API: require_role("admin"): un cliente riceve 403
+    API->>AN: domanda + data di oggi (Europe/Rome)
+    AN->>LLM: prompt con regole su periodi e tool
+    LLM-->>AN: list_conversations(channel="voice", limit=1)
+    AN->>T: list_conversations
+    T->>DB: SELECT conversazioni (metadati, numero mascherato)
+    DB-->>T: id, quando, numero ••• 567, tema, esito
+    T-->>AN: JSON
+    LLM-->>AN: get_conversation(id)
+    AN->>T: get_conversation
+    T->>DB: messaggi REDATTI + riepilogo degli span
+    DB-->>T: trascrizione anonimizzata, fonti, tempi
+    T-->>AN: JSON
+    AN->>LLM: dati raccolti
+    LLM-->>AN: riepilogo in italiano
+    AN-->>API: risposta + tool usati
+    API-->>FE: JSON
+    FE-->>A: risposta in markdown + badge dei tool
+    Note over T,DB: Nessun tool restituisce numeri in chiaro, email o testo originale dei clienti

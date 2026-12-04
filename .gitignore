@@ -1,0 +1,121 @@
+# =====================================================================
+#  Segreti: MAI nel repository
+# =====================================================================
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+secrets/
+credentials*.json
+service-account*.json
+.netrc
+.npmrc
+.pypirc
+
+# =====================================================================
+#  Python / uv
+# =====================================================================
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+.uv-cache/
+.python-cache/
+
+# test, lint, coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+
+# =====================================================================
+#  Node / Vite / pnpm
+# =====================================================================
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+
+# =====================================================================
+#  Modelli locali e cache (Whisper, Kokoro, fastembed, Hugging Face)
+# =====================================================================
+models/
+.cache/
+.hf_cache/
+huggingface/
+local_cache/
+*.onnx
+*.bin
+*.safetensors
+*.gguf
+
+# =====================================================================
+#  Dati locali: database, dump, log, registrazioni
+# =====================================================================
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+pgdata/
+postgres-data/
+data/local/
+*.log
+logs/
+recordings/
+*.wav
+*.mp3
+*.ogg
+*.webm
+
+# archivi (es. pacchetti di trasferimento)
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# =====================================================================
+#  IDE e sistema operativo
+# =====================================================================
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# strumenti di test del browser
+playwright-report/
+test-results/

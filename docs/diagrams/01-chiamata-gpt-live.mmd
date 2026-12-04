@@ -1,0 +1,65 @@
+sequenceDiagram
+    autonumber
+    actor C as Cliente (browser)
+    participant BE as Backend FastAPI
+    participant OL as OpenAI GPT-Live
+    participant SB as Sideband (DelegationHandler)
+    participant GR as Guardrail di ambito
+    participant AG as Agente vocale (LangGraph)
+    participant LLM as Provider LLM (OpenAI-compatible)
+    participant KB as Knowledge base (Postgres + pgvector)
+    participant DB as DB applicativo
+
+    rect rgb(240, 245, 255)
+    Note over C,DB: Avvio chiamata (la API key OpenAI non lascia mai il server)
+    C->>BE: POST /api/voice/live/session (offerta WebRTC + JWT utente)
+    BE->>BE: legge voice_settings, decifra la key
+    BE->>OL: POST /v1/live/sessions (modello, istruzioni, voce, delega "client")
+    OL-->>BE: session.id + risposta SDP
+    BE->>DB: crea conversazione (canale voice, impronta del numero)
+    BE-->>C: risposta SDP
+    BE->>SB: avvia sideband: wss /v1/live/sessions/{id}/attach
+    C-->>OL: audio diretto WebRTC (microfono e altoparlante)
+    OL-->>C: saluto in voce
+    end
+
+    rect rgb(245, 255, 245)
+    Note over C,DB: Il cliente chiede: "si è rotta la lampada Aura, come faccio il reso?"
+    C->>OL: voce
+    OL-->>SB: session.input_transcript.delta (a pezzi)
+    SB->>GR: dopo 0,7 s di pausa: la frase è pertinente?
+    GR-->>SB: in_scope (parole chiave: lampada, reso)
+    OL-->>C: "Mi dispiace, un attimo che controllo"
+    OL-->>SB: session.delegation.created (id delega)
+    SB->>AG: run_turn(testo della domanda) [una esecuzione alla volta]
+    AG->>GR: controllo ambito (scorciatoia senza LLM)
+    AG->>DB: memoria del cliente (LangGraph Store)
+    AG->>LLM: domanda + memoria + tool disponibili
+    LLM-->>AG: chiama search_knowledge_base("reso lampada difettosa")
+    AG->>KB: ricerca ibrida: full-text italiano + vettoriale, fusione RRF
+    KB-->>AG: chunk "Garanzia" e "Resi" con fonti e score
+    AG->>LLM: risultati della ricerca
+    LLM-->>AG: risposta breve e parlabile (in streaming)
+    AG-->>SB: risposta finale
+    SB->>OL: session.commentary.append (delega, contenuto)
+    OL-->>C: la dice a voce con parole sue
+    end
+
+    par In background, dopo il turno
+        AG->>DB: messaggi (originale + versione redatta)
+        AG->>DB: classificatore: tema, esito, fondatezza
+        AG->>DB: span di osservabilità (llm, tool, retrieval, guardrail)
+    end
+
+    alt Il cliente aggiunge una domanda mentre il backend cerca
+        OL-->>SB: input_transcript.delta "devo usare il pacco originale?"
+        SB->>AG: finita la prima risposta, run_turn(domanda aggiunta)
+        AG-->>SB: risposta
+        SB->>OL: secondo commentary.append sulla stessa delega
+    else Domanda fuori tema ("quanto fa 2 più 2?")
+        OL-->>SB: input_transcript.delta
+        SB->>GR: controllo dopo la pausa
+        GR-->>SB: off_topic
+        SB->>OL: session.instructions.append: non rispondere, riporta su Lumen Casa
+        SB->>DB: span guardrail "blocked"
+    end

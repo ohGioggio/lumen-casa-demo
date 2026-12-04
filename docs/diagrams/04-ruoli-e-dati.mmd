@@ -1,0 +1,35 @@
+flowchart TB
+    classDef user fill:#e8f1fd,stroke:#257de0,color:#222
+    classDef admin fill:#fff7e0,stroke:#d9a400,color:#222
+    classDef deny fill:#fde8e8,stroke:#d33,color:#222
+    classDef store fill:#eefaf5,stroke:#00a37f,color:#222
+
+    subgraph CL[" "]
+        direction TB
+        U["Cliente (ruolo user)"]:::user
+        C1["/api/chat, /api/voice, /api/me"]:::user
+        M1[("Le SUE conversazioni<br/>testo originale")]:::store
+        M2[("La SUA memoria<br/>può vederla e cancellarla")]:::store
+        X["403 Operazione non consentita"]:::deny
+        U -->|chat e chiamata| C1
+        C1 --> M1
+        C1 --> M2
+        U -->|prova le API admin| X
+    end
+
+    subgraph AM[" "]
+        direction TB
+        AD["Admin (ruolo admin)"]:::admin
+        A1["/api/admin/*"]:::admin
+        S1[("Metriche aggregate")]:::store
+        S2[("Conversazioni: testo REDATTO,<br/>cliente pseudonimizzato, numero ••• 567")]:::store
+        S3[("Provider LLM e voce:<br/>key cifrate, mai restituite")]:::store
+        S4[("Agente analytics:<br/>solo tool in lettura")]:::store
+        AD -->|dashboard| A1
+        A1 --> S1
+        A1 --> S2
+        A1 --> S3
+        A1 --> S4
+    end
+    style CL fill:#ffffff,stroke:#ddd
+    style AM fill:#ffffff,stroke:#ddd

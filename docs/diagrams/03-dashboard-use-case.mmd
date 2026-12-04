@@ -1,0 +1,12 @@
+flowchart LR
+    classDef q fill:#fff7e0,stroke:#d9a400,color:#222
+    classDef tool fill:#e8f1fd,stroke:#257de0,color:#222
+    classDef out fill:#f4f4f4,stroke:#888,color:#222
+
+    Q1["Recap degli ultimi 4 giorni"]:::q --> T1["get_overview(days=4)<br/><i>esattamente 4 giorni, da mezzanotte</i><br/><small>legge: conversations, events</small>"]:::tool --> R1["KPI del periodo,<br/>con il periodo citato"]:::out
+    Q2["Com'è andata l'ultima chiamata?"]:::q --> T2["list_conversations(channel=voice, limit=1)<br/>poi get_conversation(id)<br/><small>legge: conversations, messages redatti, events</small>"]:::tool --> R2["Richiesta, risposta data,<br/>esito, problemi"]:::out
+    Q3["Chiamate dal numero 347 123 4567"]:::q --> T3["list_conversations(caller_number=...)<br/><i>numero normalizzato e trasformato in HMAC</i><br/><small>legge: conversations.caller_hash</small>"]:::tool --> R3["Elenco chiamate<br/>con numero ••• 567"]:::out
+    Q4["Dove la knowledge base è debole?"]:::q --> T4["get_topics + get_top_intents<br/><small>legge: etichette del classificatore</small>"]:::tool --> R4["Temi con molti rimandi al sito:<br/>contenuti da aggiungere alla KB"]:::out
+    Q5["In che orari abbiamo più chiamate?"]:::q --> T5["get_busiest_hours<br/><small>legge: conversations per giorno e ora</small>"]:::tool --> R5["Giorni e fasce orarie<br/>di punta"]:::out
+    Q6["Perché le risposte sono lente?"]:::q --> T6["get_latency<br/><small>legge: span di osservabilità</small>"]:::tool --> R6["Step più lenti,<br/>p50/p95 ed errori"]:::out
+    Q7["Chat non risolte dal 1 al 3 dicembre"]:::q --> T7["list_conversations(channel=web, outcome=non_risolta,<br/>date_from=2026-12-01, date_to=2026-12-03)"]:::tool --> R7["Conversazioni da rivedere,<br/>poi get_conversation su ognuna"]:::out

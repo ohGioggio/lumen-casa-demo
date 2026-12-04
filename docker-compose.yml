@@ -1,0 +1,41 @@
+# Solo i database girano in Docker. Backend e frontend girano in locale.
+# Due Postgres separati:
+#  - app-db: dati applicativi (conversazioni, eventi, provider LLM, memoria e checkpoint LangGraph)
+#  - kb-db:  knowledge base con pgvector, in produzione popolata dalla pipeline del sito
+services:
+  app-db:
+    image: postgres:17
+    container_name: demo-app-db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5433:5432"
+    volumes:
+      - app-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      retries: 10
+
+  kb-db:
+    image: pgvector/pgvector:pg17
+    container_name: demo-kb-db
+    environment:
+      POSTGRES_USER: kb
+      POSTGRES_PASSWORD: kb
+      POSTGRES_DB: kb
+    ports:
+      - "5434:5432"
+    volumes:
+      - kb-db-data:/var/lib/postgresql/data
+      - ./infra/kb-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kb -d kb"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  app-db-data:
+  kb-db-data:

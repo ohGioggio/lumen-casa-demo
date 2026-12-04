@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token in stile shadcn/ui: neutro + accento ambra (Lumen Casa = luce) */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.99 0.003 85);
+  --foreground: oklch(0.2 0.01 60);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.01 60);
+  --muted: oklch(0.965 0.006 85);
+  --muted-foreground: oklch(0.5 0.015 60);
+  --border: oklch(0.91 0.008 85);
+  --input: oklch(0.89 0.01 85);
+  --primary: oklch(0.27 0.02 60);
+  --primary-foreground: oklch(0.98 0.005 85);
+  --accent: oklch(0.83 0.15 80);
+  --accent-foreground: oklch(0.25 0.04 70);
+  --destructive: oklch(0.58 0.22 27);
+  --ring: oklch(0.75 0.12 80);
+
+  /* Palette grafici (validata per daltonismo, modalità chiara) */
+  --chart-1: #257de0; /* chat */
+  --chart-2: #f47230; /* voce */
+  --chart-3: #00b894; /* terminale */
+  --chart-4: #f2a600;
+  --seq-0: #eef5fd;
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #6aabf1;
+  --seq-4: #338ced;
+  --seq-5: #2370cd;
+  --seq-6: #1757ac;
+  --seq-7: #0e3d7e;
+}
+
+.dark {
+  --background: oklch(0.17 0.008 60);
+  --foreground: oklch(0.95 0.005 85);
+  --card: oklch(0.21 0.008 60);
+  --card-foreground: oklch(0.95 0.005 85);
+  --muted: oklch(0.26 0.008 60);
+  --muted-foreground: oklch(0.7 0.01 70);
+  --border: oklch(0.3 0.01 60);
+  --input: oklch(0.34 0.01 60);
+  --primary: oklch(0.93 0.01 85);
+  --primary-foreground: oklch(0.2 0.01 60);
+  --accent: oklch(0.78 0.14 80);
+  --accent-foreground: oklch(0.2 0.03 70);
+  --destructive: oklch(0.65 0.2 25);
+  --ring: oklch(0.7 0.12 80);
+
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --seq-0: #22262c;
+  --seq-1: #0e3d7e;
+  --seq-2: #0f4a96;
+  --seq-3: #1757ac;
+  --seq-4: #2370cd;
+  --seq-5: #338ced;
+  --seq-6: #6aabf1;
+  --seq-7: #9dc8f7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Markdown nelle bolle della chat */
+.prose-chat p { margin: 0.25rem 0; }
+.prose-chat ul { list-style: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
+.prose-chat ol { list-style: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
+.prose-chat a { text-decoration: underline; text-underline-offset: 2px; }
+.prose-chat strong { font-weight: 600; }
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
